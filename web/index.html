@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>UPI / GCash Statement Categorizer · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Categorizer <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your book is stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Books and tax · India and the Philippines</p>
+    <h1>Statement in, books out</h1>
+    <p class="lede">Import your bank, UPI, GCash or Maya statement. Keyword rules and the corrections you have already made put each line under an income or expense head. Every correction teaches the tool that payee, so next month's statement arrives mostly done. Export a double-entry journal for your accountant.</p>
+    <div class="who">
+      <span class="pill">Bookkeepers and owner-operators</span>
+      <span class="pill reg">Rules and heads are yours to edit</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="periodline">
+    <div class="field">
+      <label for="from">From</label>
+      <div class="inp"><input type="date" id="from"></div>
+    </div>
+    <div class="field">
+      <label for="to">To</label>
+      <div class="inp"><input type="date" id="to"></div>
+    </div>
+    <div class="btnrow tight">
+      <button class="btn primary" type="button" id="apply-period">Show this period</button>
+      <button class="btn ghost" type="button" id="whole-book">Whole book</button>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="review" aria-pressed="true">To review <span id="review-count"></span></button>
+    <button type="button" data-tab="books" aria-pressed="false">Books</button>
+    <button type="button" data-tab="txns" aria-pressed="false">Transactions</button>
+    <button type="button" data-tab="import" aria-pressed="false">Import</button>
+    <button type="button" data-tab="rules" aria-pressed="false">Rules &amp; heads</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── to review ───────── -->
+  <section class="card panel" id="panel-review">
+    <h2>What wants your eye</h2>
+    <p class="hint">These are the lines no rule matched, and the ones matched only by a similar name. Put each under a head; leave <strong>remember this payee</strong> ticked and every other line from them — in this file and in next month's — follows at once.</p>
+    <ul class="review" id="review-list"></ul>
+  </section>
+
+  <!-- ───────── books ───────── -->
+  <section class="card panel" id="panel-books" hidden>
+    <h2>The period's books</h2>
+    <div class="counts" id="counts"></div>
+    <p class="empty" id="books-empty" hidden>Nothing imported yet. Go to <strong>Import</strong> and choose your statement, or load one of the examples there to see how it works.</p>
+
+    <h3 class="sub">By head</h3>
+    <div class="tablewrap"><table class="breakdown grid" id="heads-table">
+      <thead><tr><th>Head</th><th class="num">Money in</th><th class="num">Money out</th><th class="num">Net</th><th class="num">Lines</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p class="note" id="profit-note"></p>
+
+    <h3 class="sub">Take it to your accountant</h3>
+    <div class="btnrow tight">
+      <a class="btn primary" id="dl-journal" href="api/journal.csv">Journal CSV (double entry)</a>
+      <a class="btn ghost" id="dl-txns" href="api/transactions.csv">Categorised transactions</a>
+      <a class="btn ghost" id="dl-summary" href="api/summary.csv">Heads summary</a>
+    </div>
+    <p class="hint">The journal has two lines per transaction, a debit and a credit, which is the shape an accounting program's day-book import expects. A line with no head posts to <strong>Suspense</strong> so that the journal still balances against the bank — clear those first.</p>
+  </section>
+
+  <!-- ───────── transactions ───────── -->
+  <section class="card panel" id="panel-txns" hidden>
+    <h2>Every line in the period</h2>
+    <p class="hint">Change any head here. Ticking <strong>remember</strong> above applies to these edits too.</p>
+    <label class="inline"><input type="checkbox" id="learn-inline" checked> remember the payee when I change a head here</label>
+    <div class="tablewrap"><table class="breakdown grid" id="txns-table">
+      <thead><tr><th>Date</th><th class="num">Amount</th><th>Who / what</th><th>Head</th><th>How</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <!-- ───────── import ───────── -->
+  <section class="card panel" id="panel-import" hidden>
+    <h2>Import a statement</h2>
+    <p class="hint">Download the statement from your bank, UPI app or e-wallet as CSV and choose it here. Columns are recognised by their headers — date, amount, credit and debit, deposit and withdrawal, type, UTR or reference, narration, particulars, payee, balance — and the tool tells you which column it read as what. A header row under a preamble of account details is found. Comma, semicolon and tab separated files are all read. Importing an overlapping statement again is safe: rows already in the book are skipped.</p>
+    <div class="field">
+      <label for="stmt-file">Statement file <span class="hint">CSV, semicolon or tab separated</span></label>
+      <input type="file" id="stmt-file" accept=".csv,.txt,text/csv">
+    </div>
+    <div class="btnrow tight"><button class="btn primary" type="button" id="stmt-go">Import statement</button></div>
+    <div id="stmt-result" class="importres"></div>
+
+    <h3 class="sub">Try it with an example</h3>
+    <p class="hint">Two made-up January 2026 statements, one Indian and one Philippine, with the kinds of line a small shop actually sees. They load into your book like any import; empty it again under <strong>Settings</strong>. The files are also there to show what an import looks like:
+      <a href="examples/statement-in.csv" download>statement-in.csv</a>,
+      <a href="examples/statement-ph.csv" download>statement-ph.csv</a>.</p>
+    <div class="btnrow tight">
+      <button class="btn ghost" type="button" id="example-in">Load the India example (₹, UPI)</button>
+      <button class="btn ghost" type="button" id="example-ph">Load the Philippines example (₱, GCash)</button>
+    </div>
+  </section>
+
+  <!-- ───────── rules and heads ───────── -->
+  <section class="card panel" id="panel-rules" hidden>
+    <h2>Keyword rules</h2>
+    <p class="hint">A rule puts a line under a head when its keyword appears in the description as whole words, in that order. A keyword with an <code>@</code> in it is matched against the line's UPI ID exactly instead. Where two rules match, the longer keyword wins, and a rule you wrote beats one the tool shipped with.</p>
+    <form id="rule-form" autocomplete="off">
+      <div class="row3">
+        <div class="field">
+          <label for="r-keyword">Keyword <span class="hint">or a UPI ID</span></label>
+          <div class="inp"><input type="text" id="r-keyword" maxlength="80" placeholder="VENKATESH WHOLESALE" required></div>
+        </div>
+        <div class="field">
+          <label for="r-direction">Applies to</label>
+          <select id="r-direction">
+            <option value="">money in and out</option>
+            <option value="out">money out only</option>
+            <option value="in">money in only</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="r-category">Head</label>
+          <select id="r-category"></select>
+        </div>
+      </div>
+      <div class="btnrow tight">
+        <button class="btn primary" type="submit" id="r-save">Save rule</button>
+        <button class="btn ghost" type="button" id="r-cancel" hidden>Cancel edit</button>
+      </div>
+    </form>
+    <div class="tablewrap"><table class="breakdown grid" id="rules-table">
+      <thead><tr><th>Keyword</th><th>Applies to</th><th>Head</th><th>Source</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+
+    <h3 class="sub">Chart of accounts</h3>
+    <p class="hint">The kind matters more than the name. Only income and expense heads make up the profit figure: a cash withdrawal, a drawing, a loan repayment or tax paid over moves money without being either, and putting one under "expense" is what makes a set of books wrong rather than merely untidy.</p>
+    <form id="cat-form" autocomplete="off">
+      <div class="row3">
+        <div class="field">
+          <label for="c-name">Head</label>
+          <div class="inp"><input type="text" id="c-name" maxlength="60" placeholder="Tea and Snacks" required></div>
+        </div>
+        <div class="field">
+          <label for="c-kind">Kind</label>
+          <select id="c-kind"></select>
+        </div>
+        <div class="btnrow tight end">
+          <button class="btn primary" type="submit" id="c-save">Save head</button>
+          <button class="btn ghost" type="button" id="c-cancel" hidden>Cancel edit</button>
+        </div>
+      </div>
+      <p class="hint" id="kind-help"></p>
+    </form>
+    <div class="tablewrap"><table class="breakdown grid" id="cats-table">
+      <thead><tr><th>Head</th><th>Kind</th><th class="num">Lines in period</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+
+    <h3 class="sub">What the tool has learned</h3>
+    <p class="hint">One row per payee you have corrected. Forget one and its lines go back through the rules — a correction you made by hand on a particular line stays.</p>
+    <div class="tablewrap"><table class="breakdown grid" id="learned-table">
+      <thead><tr><th>Payee</th><th>UPI ID</th><th>Direction</th><th>Head</th><th class="num">Times</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Settings</h2>
+    <form id="settings-form" autocomplete="off">
+      <div class="row3">
+        <div class="field">
+          <label for="set-bank">Bank ledger name <span class="hint">as it is called in your books</span></label>
+          <div class="inp"><input type="text" id="set-bank" maxlength="60" required></div>
+        </div>
+        <div class="field">
+          <label for="set-company">Business name <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="set-company" maxlength="120"></div>
+        </div>
+        <div class="field">
+          <label for="set-currency">Currency</label>
+          <select id="set-currency">
+            <option value="INR">India (₹, paise)</option>
+            <option value="PHP">Philippines (₱, centavos)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="set-fuzzy">A name this alike borrows a learned head, per cent</label>
+          <div class="inp"><input type="number" id="set-fuzzy" min="40" max="100" step="1"></div>
+        </div>
+        <div class="field">
+          <label for="set-dayfirst">Slashed dates on your files read as</label>
+          <select id="set-dayfirst">
+            <option value="true">day / month / year</option>
+            <option value="false">month / day / year</option>
+          </select>
+        </div>
+      </div>
+      <p class="note">The similarity threshold is this tool's own convention, not a standard. Below about 60 per cent unrelated short names start to match each other; above about 85 a plural stops matching its singular. A borrowed head is always reported as wanting confirmation, never as settled. The date order only decides files that do not decide for themselves: a statement holding 25/04/2026 can only be day-first, and the tool reads it that way whatever is set here.</p>
+      <div class="btnrow tight"><button class="btn primary" type="submit">Save settings</button></div>
+    </form>
+
+    <h3 class="sub">Your data</h3>
+    <p class="hint" id="data-summary"></p>
+    <div class="btnrow tight">
+      <button class="btn ghost danger" type="button" id="clear-txns">Empty the statement rows</button>
+    </div>
+    <p class="hint">Removes every imported line and keeps your heads, your rules and everything learned, ready for the next period. It cannot be undone; the data file is the only copy, so copy it first if you are unsure.</p>
+  </section>
+
+  <div class="note">
+    <p><strong>A bookkeeping aid, not an accountant.</strong> It reads the statement you give it and applies your own rules to it. It does not know what is allowable against your income, it does not compute any tax, and it files nothing with anybody. Which head an amount belongs under is your decision and your accountant's. Nothing here is legal, tax or accounting advice.</p>
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>Stored on this machine only · no network calls</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

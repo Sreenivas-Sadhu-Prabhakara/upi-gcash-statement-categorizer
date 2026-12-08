@@ -1,0 +1,17 @@
+# the built binary
+/upi-gcash-statement-categorizer
+/upi-gcash-statement-categorizer.exe
+
+# the book — these are somebody's bank transactions, never commit them
+*-data.json
+*-data.json.tmp-*
+
+# test runs and scratch
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

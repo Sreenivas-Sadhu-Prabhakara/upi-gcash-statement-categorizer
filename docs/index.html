@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>UPI / GCash Statement Categorizer · Open MSME</title>
+<meta name="description" content="A free, single-binary tool that turns a bank, UPI, GCash or Maya statement into categorised books: keyword rules plus what it learns from each correction assign an income or expense head to every line, and it exports a double-entry journal for an accounting program.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Categorizer <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Books and tax · India and the Philippines</p>
+    <h1>Statement in, books out</h1>
+    <p class="lede">A month of UPI, GCash and bank lines is a few hundred rows of someone else's wording. Categorising them by hand is the evening every small business owner loses before the books go to the accountant. This tool does the first pass with keyword rules, learns a payee from every correction you make, and hands back a double-entry journal.</p>
+    <div class="who">
+      <span class="pill">Bookkeepers and owner-operators</span>
+      <span class="pill reg">No specific regulation · your heads, your rules</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>You give it the CSV you downloaded from your bank, UPI app or wallet. It then does four things.</p>
+    <ol class="steps">
+      <li><strong>Reads the file as it actually comes.</strong> The header row is found under whatever preamble the bank printed above it. Columns are recognised by name — Date, Txn Date, Narration, Particulars, Withdrawal, Deposit, Credit, Debit, Dr/Cr, Type, UTR, RRN, Reference No., Payee, Balance — and it tells you which column it read as what. Comma, semicolon and tab separated files all work. Day-first and month-first dates are both read, and a column that settles its own order overrides your setting.</li>
+      <li><strong>Works out who each line was with.</strong> A bank narration is assembled for the bank's purposes: <code>UPI/DR/403311220099/SHREE PACKAGING/sbi/shreepack@sbi/Covers</code>. Two things in there identify a payee from one month to the next — the UPI ID, and the name once the reference numbers, bank codes and rail words are taken out. Everything the tool learns is keyed on those.</li>
+      <li><strong>Assigns a head.</strong> First from what you taught it about that exact payee; then from a keyword rule; then, as a suggestion that wants confirming, from a learned payee whose name is <em>nearly</em> the same. Every line says which of those it was and how sure it is.</li>
+      <li><strong>Learns.</strong> Put one line under a head with <em>remember this payee</em> ticked and every other line from them follows at once — in this file and in next month's. That is the whole point of the tool: the work goes down every month instead of staying the same.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>The India example that ships with the tool is a made-up January at a provision store: 26 lines, 15 of which the starter rules place without being asked.</p>
+<pre>Imported 26 rows · dates unambiguous · 11 lines want your eye
+
+Placed by rule
+  2026-01-04  +₹8,450.50  Sales                    "SWIGGY" in the description
+  2026-01-05  −₹2,340.00  Electricity and Water    "ELECTRICITY"
+  2026-01-08 −₹15,000.00  Rent                     "RENT"
+  2026-01-13 −₹12,000.00  Salaries and Wages       "SALARY"
+  2026-01-14      −₹5.40  Bank Charges             "GST ON"      ← not a GST payment
+  2026-01-16  −₹5,000.00  Cash Withdrawn           "ATM WDL"     ← not an expense
+  2026-01-20  −₹8,600.00  Taxes Paid               "GST PAYMENT"
+  2026-01-28  −₹6,500.00  Loan Repayment           "EMI"         ← not an expense
+
+Wants your eye
+  2026-01-03  −₹3,250.00  SHREE PACKAGING   shreepack@sbi   nothing matched
+  2026-01-11  −₹1,980.00  SHREE PACKAGNG    shreepk@sbi     nothing matched
+  2026-01-30  −₹2,100.00  SHREE PACKAGING   shreepack@sbi   nothing matched
+
+One correction: 2026-01-03 → Packing Material, remember this payee
+  2026-01-30  −₹2,100.00  Packing Material   learned, 100%   same UPI ID
+  2026-01-11  −₹1,980.00  Packing Material   similar name, 83%   confirm it</pre>
+    <p>The ₹5.40 line is the one worth dwelling on. "GST ON SMS CHARGES" is the bank's charge for text alerts, not a tax payment, and a rule for <code>GST</code> alone would file it under Taxes Paid. Among rules that match, the longer keyword wins, so <code>GST ON</code> beats <code>GST</code> and the line lands in Bank Charges. The ₹1,980 line is the other: the bank wrote the supplier's name without its "I" and the payment came from a second UPI ID, so neither the name nor the ID matches what was learned. It is offered at 83 per cent similarity and marked as wanting confirmation — never counted as settled.</p>
+    <p>There is a Philippine example too, in pesos with month-first dates, where PhilHealth, SSS and Pag-IBIG land under Statutory Contributions and Meralco and Maynilad under Electricity and Water.</p>
+
+    <h2>Why the kind of a head matters more than its name</h2>
+    <p>Every head is one of four kinds, and this is the part that decides whether a set of books is right or merely tidy:</p>
+    <ul>
+      <li><strong>Income</strong> — money the business earned.</li>
+      <li><strong>Expense</strong> — money it spent to earn that.</li>
+      <li><strong>Balance sheet</strong> — money that moved without being either: drawings, capital put in, a loan taken or repaid, tax paid over.</li>
+      <li><strong>Own money moved</strong> — your own cash or another of your own accounts: an ATM withdrawal, a deposit, a transfer to your own savings.</li>
+    </ul>
+    <p>Only the first two make up the income-less-expense figure. An ATM withdrawal filed as an expense counts the money twice: once when it left the bank and again when it was spent in cash. The starter rules put withdrawals, deposits, EMIs and tax payments in their right kind for exactly that reason. You can rename, re-kind and delete every head; a rename follows through to every rule, learned payee and line that used it.</p>
+
+    <h2>What comes out</h2>
+    <p>Three CSV files, for any period you choose:</p>
+    <ul>
+      <li><strong>The journal</strong> — two lines per transaction, a debit and a credit under one voucher number, which is the shape an accounting program's day-book import expects. Money in debits the bank and credits its head; money out is the reverse. A line with no head posts to <strong>Suspense</strong>, so the journal always balances against the bank rather than quietly losing a row.</li>
+      <li><strong>The categorised transactions</strong> — one line each, with the head, how it was reached, the confidence and whether it still wants review. This is the sheet somebody checks.</li>
+      <li><strong>The heads summary</strong> — the period's totals by head, with income, expense and the difference.</li>
+    </ul>
+    <p>Amounts are held as whole paise or centavos from the moment they are read out of the statement, digit by digit, and never pass through a floating-point number. An amount with more decimals than the currency has is refused rather than rounded, and a comma is always a thousands separator, so <code>15.000,00</code> is rejected rather than guessed at.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+<pre># build it once, then run the binary anywhere
+go build -o upi-gcash-statement-categorizer .
+./upi-gcash-statement-categorizer
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./upi-gcash-statement-categorizer -addr 127.0.0.1:8137 -data ~/books-2026.json
+
+# the checks
+gofmt -l . &amp;&amp; go vet ./... &amp;&amp; go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so nobody else on your network can reach it unless you deliberately change <code>-addr</code>. To see how it works before using your own statement, go to <strong>Import</strong> and load one of the examples.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file at the path given by <code>-data</code>. The path is printed at start-up and shown in the interface. The file is written with owner-only permissions, atomically — to a temporary file first, then renamed over the old one — so a crash or a closed laptop leaves the previous good file intact. Back it up by copying that one file. Nothing leaves your machine: no account, no telemetry, no update check, no third-party script or font, and no connection to any bank, wallet or accounting service.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Any export</h3><p>Header found under a preamble, columns recognised by name, comma/semicolon/tab, day-first or month-first dates, lakh or thousands grouping, Dr/Cr markers and bracketed negatives.</p></div>
+      <div class="feat"><h3>Learns a payee</h3><p>One correction teaches the UPI ID and the cleaned-up name. Every other line from that payee follows, this month and next.</p></div>
+      <div class="feat"><h3>Near misses, flagged</h3><p>A name that is only similar borrows the head as a suggestion with its score, and is reported as wanting confirmation. It is never counted as settled.</p></div>
+      <div class="feat"><h3>Rules you own</h3><p>Keyword or UPI ID, whole-word matching, optional direction. Longer keyword wins; your rule beats the shipped one. About 130 starter rules for Indian and Philippine narrations.</p></div>
+      <div class="feat"><h3>Four kinds of head</h3><p>Income, expense, balance sheet and your own money moved — so withdrawals, drawings, loans and tax do not get counted as profit or loss.</p></div>
+      <div class="feat"><h3>Safe re-import</h3><p>Importing an overlapping statement again skips the rows already in the book, keyed on the reference or on the day, amount and wording together.</p></div>
+      <div class="feat"><h3>Double-entry out</h3><p>A journal CSV that balances, with uncategorised lines posted to Suspense rather than dropped, plus a transaction list and a heads summary.</p></div>
+      <div class="feat"><h3>Exact money</h3><p>Whole paise and centavos from the statement to the export. No floating point anywhere in the arithmetic, and no silent rounding.</p></div>
+    </div>
+
+    <details class="assumptions">
+      <summary>Every default, and what it is based on</summary>
+      <p><strong>The chart of accounts.</strong> A plain list of the heads a small shop's books usually carry, in names an accountant will recognise. It is this tool's suggestion, not anybody's standard, and nothing in it is a tax classification.</p>
+      <p><strong>The starter rules.</strong> This tool's own list of narration words. Company and utility names appear in it only because a statement prints them; the tool endorses nothing and connects to nothing.</p>
+      <p><strong>Similarity, 70 per cent.</strong> This tool's convention. Below about 60, unrelated short names begin to match each other; above about 85, a plural stops matching its singular. It is a setting.</p>
+      <p><strong>Confidence figures.</strong> 100 for a correction or an exact learned payee, 85 for a keyword rule, and the similarity score itself for a near match. They are this tool's own scale for sorting a review list, not a statistical probability.</p>
+      <p><strong>A one-column amount with no sign.</strong> Read as money out, with a warning, because a one-column statement is nearly always a list of what was spent.</p>
+    </details>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It computes <strong>no tax</strong>. It does not work out GST, VAT, percentage tax or income tax, does not split a line into tax and net, and files nothing with anybody.</li>
+      <li>It does not <strong>split a line</strong>. One payment covering two heads has to be handled in your accounts.</li>
+      <li>It reads <strong>CSV only</strong> — not PDF statements, not bank APIs, not screenshots.</li>
+      <li>It knows nothing of <strong>invoices or stock</strong>: a payment is matched to a payee, never to a bill.</li>
+      <li>It does not reconcile the statement against <strong>recorded sales</strong>; its sibling <a href="https://sreenivas-sadhu-prabhakara.github.io/paymatch-upi-qr-ph-reconciliation/">PayMatch</a> does that.</li>
+      <li>Narration parsing is <strong>best-effort</strong>. A layout it does not know leaves the payee rough, and the tool falls back on the rules and on your corrections.</li>
+    </ul>
+
+    <div class="note">
+      <p><strong>A bookkeeping aid, not an accountant.</strong> Every head, rule and threshold in it is a suggestion you can change, and which head an amount belongs under is your decision and your accountant's. Nothing here is legal, tax or accounting advice.</p>
+    </div>
+
+    <h2>Source</h2>
+    <p>MIT licensed, on GitHub: <a href="https://github.com/Sreenivas-Sadhu-Prabhakara/upi-gcash-statement-categorizer">Sreenivas-Sadhu-Prabhakara/upi-gcash-statement-categorizer</a>. Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>, free and open-source tools for micro and small businesses in India and the Philippines.</p>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
